@@ -2,7 +2,6 @@
 import { useState } from "react";
 import {
   ArrowRight,
-  Check,
   Headphones,
   ListChecks,
   Mic,
@@ -18,7 +17,10 @@ import { useRequest } from "../extra";
 import { useRecorder } from "@/lib/use-recorder";
 import { nameOf } from "@/lib/languages";
 import type { verifyGroup } from "@/lib/group";
-type Report = ReturnType<typeof verifyGroup> & { warning?: string };
+type Report = ReturnType<typeof verifyGroup> & {
+  warning?: string;
+  sample?: boolean;
+};
 
 function Conversation({
   report,
@@ -42,11 +44,13 @@ function Conversation({
     const i = people.findIndex((p) => p.id === id);
     return i < 0 ? "Unassigned" : people[i].name.trim() || "Speaker " + (i + 1);
   }
-  function dictate() {
-    if (!r.file) return;
+  function dictate(sample = false) {
+    if (!sample && !r.file) return;
     void request<{ text: string; degraded: boolean }>(
-      "assist?action=dictate&language=" + to,
-      r.file,
+      "assist?action=dictate&language=" +
+        to +
+        (sample ? "&sample=question" : ""),
+      sample ? null : r.file,
       "Cleaning up your question…",
       (res) => {
         setQuestion(res.text);
@@ -61,13 +65,13 @@ function Conversation({
       },
     );
   }
-  function ask() {
+  function ask(prompt = question) {
     const discussion = report.rows
       .map((e) => who(e.speaker_id) + " — " + e.transcript)
       .join("\n");
     void request<{ answer: string }>(
       "assist?action=ask&language=" + to,
-      JSON.stringify({ discussion, question }),
+      JSON.stringify({ discussion, question: prompt }),
       "Checking what everyone said…",
       (res) => {
         setAnswer(res.answer);
@@ -114,13 +118,16 @@ function Conversation({
                   value={p.name}
                   placeholder={"Speaker " + (i + 1)}
                   maxLength={45}
-                  onChange={(e) =>
+                  disabled={!!busy}
+                  onChange={(e) => {
+                    setAnswer("");
+                    setAudio("");
                     setPeople(
                       people.map((x) =>
                         x.id === p.id ? { ...x, name: e.target.value } : x,
                       ),
-                    )
-                  }
+                    );
+                  }}
                 />
                 <small lang={from}>
                   {p.intro ? "“" + p.intro + "”" : "No clear introduction"}
@@ -190,10 +197,44 @@ function Conversation({
             <p className="muted">
               Ask in {nameOf(to)}. Gemma checks the transcript for an answer.
             </p>
+            {report.sample &&
+              to === "en-IN" &&
+              !question &&
+              !r.file &&
+              !r.recording &&
+              !r.pending && (
+                <div className="sampleQuestion">
+                  <Player src="/samples/question.wav" label="sample question" />
+                  <button
+                    className="linky"
+                    disabled={!!busy}
+                    onClick={() => dictate(true)}
+                  >
+                    <Headphones size={16} /> Try sample dictation
+                  </button>
+                </div>
+              )}
+            {report.warning && !question && to === "en-IN" && (
+              <button
+                className="linky"
+                disabled={!!busy || r.recording || r.pending}
+                onClick={() => {
+                  const q = "What did we decide and who volunteered?";
+                  setQuestion(q);
+                  ask(q);
+                }}
+              >
+                Ask Gemma what was decided
+              </button>
+            )}
             <textarea
               rows={2}
               maxLength={600}
-              placeholder="Who’s bringing the cake?"
+              placeholder={
+                report.warning
+                  ? "What did we decide and who volunteered?"
+                  : "Who’s bringing the cake?"
+              }
               aria-label="Follow-up question"
               disabled={!!busy}
               value={question}
@@ -234,7 +275,7 @@ function Conversation({
                     <button
                       className="outline"
                       disabled={!!busy}
-                      onClick={dictate}
+                      onClick={() => dictate()}
                     >
                       Use recording
                     </button>
@@ -248,7 +289,7 @@ function Conversation({
                 disabled={
                   !!busy || r.recording || r.pending || !question.trim()
                 }
-                onClick={ask}
+                onClick={() => ask()}
               >
                 Ask <ArrowRight size={15} />
               </button>
@@ -310,7 +351,7 @@ export default function Group({ personal }: { personal: boolean }) {
       "Separating voices and finding answers. This can take a minute…",
       (data) => {
         r.clear();
-        setReport(data);
+        setReport({ ...data, sample });
         window.scrollTo({ top: 0 });
       },
       ok,

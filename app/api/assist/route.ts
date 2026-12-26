@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { language } from "@/lib/languages";
 import { guarded, readBounded, respond } from "@/lib/server";
 import { sarvamPost, speak, translate } from "@/lib/sarvam";
@@ -30,9 +32,14 @@ export function POST(req: Request) {
       });
     }
     if (action === "dictate") {
-      if (process.env.PERSONAL_AUDIO_ENABLED !== "true")
+      const sample = p.get("sample") === "question" && lang.code === "en-IN";
+      if (!sample && process.env.PERSONAL_AUDIO_ENABLED !== "true")
         return respond({ error: "Personal audio is disabled." }, 403);
-      const bytes = await readBounded(req, MAX_WAV_BYTES);
+      const bytes = sample
+        ? await readFile(
+            path.join(process.cwd(), "public/samples/question.wav"),
+          )
+        : await readBounded(req, MAX_WAV_BYTES);
       try {
         validateWav(bytes);
       } catch {

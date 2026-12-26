@@ -109,3 +109,33 @@ test("a partial report has the real transcript and a visible error only", () => 
   );
   assert.equal(result.answer, "");
 });
+test("explicit first-turn introductions survive a missing summary, mentions do not", () => {
+  const phrases = [
+    "नमस्ते, मैं मीरा बोल रही हूँ।",
+    "मैं रोहन हूँ। मैं केक ले आऊँगा।",
+    "Hello, my name is Maya.",
+    "Is Maya there?",
+    "मैं ठीक हूँ।",
+  ];
+  const group = phrases.map((transcript, i) => ({
+    ...rows[0],
+    speaker_id: String(i),
+    transcript,
+  }));
+  const partial = transcriptOnly(group, "Try again");
+  assert.deepEqual(
+    partial.people.map((p) => p.name),
+    ["मीरा", "रोहन", "Maya", "", ""],
+  );
+  const data = verifyGroup(
+    {
+      sourceLine: "2",
+      answer: "7 PM",
+      speakers: [{ id: 1, name: "Rohan", introduction: "मैं रोहन हूँ।" }],
+      tasks: [null, { action: "Call", owner: 1, commitment: "मैं रोहन हूँ।" }],
+    },
+    group,
+  );
+  assert.equal(data.evidence, group[1]);
+  assert.equal(data.tasks[0].owner, "");
+});

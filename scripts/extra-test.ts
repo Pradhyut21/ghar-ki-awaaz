@@ -24,7 +24,7 @@ async function main() {
     await call(
       assist,
       "assist?action=dictate&language=en-IN",
-      new Uint8Array(readFileSync("public/samples/reply.wav")),
+      new Uint8Array(readFileSync("public/samples/question.wav")),
     );
   if (process.argv[2] === "dictate") return;
   const { text } = await call(letter, "letter?sample=chai&to=en-IN");

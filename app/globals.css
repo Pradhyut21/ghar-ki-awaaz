@@ -1116,6 +1116,12 @@ nav a:hover {
 .follow h3:first-child {
   margin-top: 0;
 }
+.sampleQuestion {
+  margin: 14px 0 0;
+}
+.sampleQuestion .linky {
+  margin: 0;
+}
 .waiting {
   padding: 16px 12px;
   justify-content: center;
