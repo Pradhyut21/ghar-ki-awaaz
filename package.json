@@ -7,7 +7,9 @@
     "smoke": "node scripts/smoke.mjs",
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "live": "tsx scripts/core.ts",
+    "check": "tsc --noEmit"
   },
   "keywords": [],
   "author": "",
