@@ -85,6 +85,7 @@ function Brief({note,from,to}:{note:Note;from:string;to:string}){
     <h3><AudioLines/> In two lines</h3>
     <div lang={to}>{note.summary.map((s,i)=><p key={i}>{s}</p>)}</div>
     <h3><Bookmark/> Things to remember</h3>
+    {note.quotedReminder&&<small>Direct request picked by Prism</small>}
     {note.reminders.length?<ul lang={to}>{note.reminders.map((s,i)=><li key={i}>{s}</li>)}</ul>:<p>No specific reminders in this note.</p>}
     <small>Health mentions are reminders only. Check details with your family.</small>
     <h3><MessageCircleHeart/> Ask on your call</h3>

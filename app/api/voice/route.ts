@@ -1,7 +1,7 @@
 import {readFile} from 'node:fs/promises';
 import path from 'node:path';
 import {language} from '@/lib/languages';
-import {transcribe,translate,speak,decision,insights} from '@/lib/sarvam';
+import {transcribe,translate,speak,decision,insights,withEvidence} from '@/lib/sarvam';
 import {validateWav} from '@/lib/wav';
 import {guarded,respond,readBounded} from '@/lib/server';
 import type {Note,Reply} from '@/lib/types';
@@ -40,6 +40,6 @@ export async function POST(req:Request){
       return respond({transcript,translated,audio,ms:Date.now()-t} satisfies Reply);
     }
     const [memo,call]=await Promise.all([insights(translated,target.name),decision(translated)]);
-    return respond({transcript,translated,...memo,...call,ms:Date.now()-t} satisfies Note);
+    return respond({transcript,translated,...withEvidence(memo,call),ms:Date.now()-t} satisfies Note);
   });
 }

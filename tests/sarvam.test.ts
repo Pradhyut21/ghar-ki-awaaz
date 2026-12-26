@@ -109,7 +109,7 @@ test('105B limits reasoning, separates untrusted content and only returns valida
   const body = await request('/v2/chat/completions').json();
   assert.equal(body.model, 'sarvam-105b');
   assert.equal(body.reasoning_effort, 'low');
-  assert.equal(body.max_tokens, 4096);
+  assert.equal(body.max_tokens, 6144);
   assert.equal(body.response_format.type, 'json_schema');
   assert.equal(body.messages[0].role, 'system');
   assert.match(body.messages[0].content, /medical advice/i);
