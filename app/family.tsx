@@ -31,6 +31,7 @@ import { languages, nameOf } from "@/lib/languages";
 import type { Note, Reply, Action } from "@/lib/types";
 import { useRecorder } from "@/lib/use-recorder";
 import { Player, time } from "./player";
+import { CallCards } from "./call-cards";
 
 export function Picker({
   title,
@@ -327,6 +328,7 @@ function Brief({
           <li key={i}>{s}</li>
         ))}
       </ol>
+      {sample === "maa" && <CallCards language={from} rehearse />}
       <details>
         <summary>How this was made · {(note.ms / 1000).toFixed(1)}s</summary>
         <p>
@@ -722,6 +724,11 @@ export default function Family({ personal }: { personal: boolean }) {
               </div>
             </div>
           </>
+        )}
+        {!note && !busy && (
+          <div inert={r.recording || r.pending || !!lock}>
+            <CallCards key={from} language={from} />
+          </div>
         )}
         <footer>
           <span>

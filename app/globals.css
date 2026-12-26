@@ -1045,6 +1045,69 @@ nav a:hover {
   margin: 13px 0;
   font-size: 23px;
 }
+.task small {
+  display: block;
+  margin-top: 3px;
+}
+.conversationDeck {
+  background: #eef3e8;
+  border: 1px solid #d6e1d1;
+  border-radius: 21px;
+  margin-top: 24px;
+  padding: 22px 26px;
+  color: var(--ink);
+}
+.conversationDeck .eyebrow {
+  margin: 0;
+  font-size: 12px;
+}
+.conversationDeck > .row:first-child {
+  margin-bottom: 12px;
+}
+.conversationDeck .cardPrompt {
+  font: 500 clamp(21px, 2.1vw, 26px)/1.34 var(--display);
+  letter-spacing: -0.02em;
+  margin: 6px 0 8px;
+}
+.conversationDeck details {
+  margin-top: 10px;
+}
+.conversationDeck .deckTools {
+  justify-content: flex-start;
+  gap: 22px;
+  flex-wrap: wrap;
+  row-gap: 0;
+  margin-bottom: 5px;
+}
+.conversationDeck .linky {
+  margin-top: 2px;
+}
+.conversationDeck.practice {
+  background: #fcf3e8;
+  border-color: #f0e0c9;
+  padding: 18px 20px;
+}
+.conversationDeck.practice .cardPrompt {
+  font-size: 20px;
+}
+.conversationDeck .cardReading {
+  font-size: 18px;
+  line-height: 1.6;
+}
+.conversationDeck .player {
+  max-width: 500px;
+}
+@media (max-width: 570px) {
+  .conversationDeck {
+    padding: 18px;
+  }
+  .conversationDeck .deckTools {
+    gap: 0 16px;
+  }
+  .deckTools .linky {
+    font-size: 14px;
+  }
+}
 .groupResults .call blockquote {
   font-size: 17px;
   margin-top: 14px;

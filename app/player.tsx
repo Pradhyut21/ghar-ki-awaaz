@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Play, Pause } from "lucide-react";
 
 export const time = (n: number) =>
-  "0:" + String(Math.floor(n)).padStart(2, "0");
+  Math.floor(n / 60) + ":" + String(Math.floor(n % 60)).padStart(2, "0");
 export function Player({ src, label }: { src: string; label: string }) {
   const ref = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false),

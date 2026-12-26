@@ -18,7 +18,7 @@ import { useRequest } from "../extra";
 import { useRecorder } from "@/lib/use-recorder";
 import { nameOf } from "@/lib/languages";
 import type { verifyGroup } from "@/lib/group";
-type Report = ReturnType<typeof verifyGroup>;
+type Report = ReturnType<typeof verifyGroup> & { warning?: string };
 
 function Conversation({
   report,
@@ -50,6 +50,8 @@ function Conversation({
       "Cleaning up your question…",
       (res) => {
         setQuestion(res.text);
+        setAnswer("");
+        setAudio("");
         setWarning(
           res.degraded
             ? "Dictate returned raw speech. Check the wording."
@@ -143,16 +145,23 @@ function Conversation({
           </small>
         </section>
         <div className="rightCol">
-          <section className="call">
-            <p className="eyebrow">A possible answer · Sarvam 105B</p>
-            <h2 lang={to}>{report.question || "Your next step"}</h2>
-            <p lang={to}>{report.answer}</p>
-            {report.evidence && (
-              <blockquote lang={from}>
-                “{report.evidence.transcript}”
-              </blockquote>
-            )}
-          </section>
+          {report.warning ? (
+            <p role="alert">
+              {report.warning} You can still edit the speaker labels and ask
+              about the transcript.
+            </p>
+          ) : (
+            <section className="call">
+              <p className="eyebrow">A possible answer · Sarvam 105B</p>
+              <h2 lang={to}>{report.question || "Your next step"}</h2>
+              <p lang={to}>{report.answer}</p>
+              {report.evidence && (
+                <blockquote lang={from}>
+                  “{report.evidence.transcript}”
+                </blockquote>
+              )}
+            </section>
+          )}
           <section className="card box follow">
             {report.tasks.length > 0 && (
               <>
@@ -185,9 +194,13 @@ function Conversation({
               rows={2}
               maxLength={600}
               placeholder="Who’s bringing the cake?"
+              aria-label="Follow-up question"
+              disabled={!!busy}
               value={question}
               onChange={(e) => {
                 setQuestion(e.target.value);
+                setAnswer("");
+                setAudio("");
                 setWarning("");
               }}
             />
@@ -253,7 +266,12 @@ function Conversation({
             ) : (
               <button
                 className="linky"
-                disabled={!!busy || r.recording}
+                disabled={
+                  !!busy ||
+                  r.recording ||
+                  r.pending ||
+                  !(answer || report.answer)
+                }
                 onClick={listen}
               >
                 <Volume2 size={18} />

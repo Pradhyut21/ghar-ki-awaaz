@@ -1,0 +1,24 @@
+{
+  "cards": [
+    {
+      "memory": "Sunday cooking — the morning the whole family crowded into the kitchen around the stove, helping with the one big lunch of the week.",
+      "question": "What did Sunday cooking smell like in our house when you were young?",
+      "follow_up": "Who was always the first one to taste it, before it reached the table?"
+    },
+    {
+      "memory": "Monsoon — the first rain of the year, when the smell of wet earth came through the open windows and everyone ran to the balcony.",
+      "question": "What did we do at home on the first rainy day of the season?",
+      "follow_up": "Was there a snack or a hot drink that always came out with the rain?"
+    },
+    {
+      "memory": "A childhood game — evenings in the lane outside, when all the children gathered after homework and played till the street lights came on.",
+      "question": "Which game did you play most in the evenings as a child?",
+      "follow_up": "What were the rules, as you remember them?"
+    },
+    {
+      "memory": "A birthday — a cake from the bakery down the road, the whole family singing a little off-key, and one candle that would not go out.",
+      "question": "What did birthdays feel like at home when you were growing up?",
+      "follow_up": "Which birthday do you remember most clearly, and why that one?"
+    }
+  ]
+}

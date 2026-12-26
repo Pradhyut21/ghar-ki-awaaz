@@ -3,7 +3,8 @@ import { readFile } from "node:fs/promises";
 import { language } from "@/lib/languages";
 import { guarded, readBounded, respond } from "@/lib/server";
 import { MAX_WAV_BYTES, validateWav } from "@/lib/wav";
-import { separate, solveGroup } from "@/lib/group";
+import { separate, solveGroup, transcriptOnly } from "@/lib/group";
+import { SarvamError } from "@/lib/sarvam";
 export const runtime = "nodejs";
 export const maxDuration = 150;
 
@@ -38,6 +39,16 @@ export function POST(req: Request) {
       from.code,
       count || undefined,
     );
-    return respond(await solveGroup(rows, to.name));
+    try {
+      return respond(await solveGroup(rows, to.name));
+    } catch (error) {
+      if (
+        !(error instanceof SarvamError) ||
+        error.status === 429 ||
+        error.status < 500
+      )
+        throw error;
+      return respond(transcriptOnly(rows, error.message));
+    }
   });
 }

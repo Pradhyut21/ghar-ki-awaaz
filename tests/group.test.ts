@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { verifyGroup } from "../lib/group";
+import { verifyGroup, transcriptOnly } from "../lib/group";
 
 const rows = [
   {
@@ -56,4 +56,56 @@ test("no extra speakers or invented quotes in group evidence", () => {
   );
   assert.equal(checked.evidence, null);
   assert.throws(() => verifyGroup({ ...report, answer: "" }, rows));
+});
+test("Hindi names stay in the script spoken even if the model returns Latin names", () => {
+  const said = [
+    {
+      ...rows[0],
+      transcript:
+        "मैं मीरा बोल रही हूँ। रविवार को दादी का जन्मदिन है। चलो, तभी वीडियो कॉल करते हैं।",
+    },
+    { ...rows[1], transcript: "मैं रोहन हूँ। मैं केक ले आऊँगा।" },
+  ];
+  const data = verifyGroup(
+    {
+      ...report,
+      speakers: [
+        { id: "0", name: "Meera", introduction: "मैं मीरा बोल रही हूँ।" },
+        { id: "1", name: "Rohan", introduction: "मैं रोहन हूँ।" },
+      ],
+      tasks: [
+        { owner: "0", action: "", commitment: "" },
+        {
+          owner: "0",
+          action: "Call",
+          commitment: "चलो, तभी वीडियो कॉल करते हैं।",
+        },
+        {
+          owner: "0",
+          action: "Call",
+          commitment: "रविवार को दादी का जन्मदिन है।",
+        },
+        { owner: "1", action: "Bring cake", commitment: "मैं केक ले आऊँगा।" },
+      ],
+    },
+    said,
+  );
+  assert.deepEqual(
+    data.people.map((p) => p.name),
+    ["मीरा", "रोहन"],
+  );
+  assert.deepEqual(
+    data.tasks.map((t) => t.owner),
+    ["", "1"],
+  );
+});
+test("a partial report has the real transcript and a visible error only", () => {
+  const result = transcriptOnly(rows, "Service unavailable");
+  assert.equal(result.warning, "Service unavailable");
+  assert.equal(result.rows, rows);
+  assert.deepEqual(
+    result.people.map((p) => p.name),
+    ["", ""],
+  );
+  assert.equal(result.answer, "");
 });

@@ -1,7 +1,9 @@
 import { z } from "zod";
 import { language } from "@/lib/languages";
 import { guarded, readBounded, respond } from "@/lib/server";
-import { sarvamPost, speak } from "@/lib/sarvam";
+import { sarvamPost, speak, translate } from "@/lib/sarvam";
+import { cards } from "@/content/cowork.json";
+import { turns } from "@/content/voice-agents.json";
 import { MAX_WAV_BYTES, validateWav } from "@/lib/wav";
 import { answerQuestion } from "@/lib/group";
 export const maxDuration = 45;
@@ -13,6 +15,20 @@ export function POST(req: Request) {
     const action = p.get("action"),
       lang = language(p.get("language") || "");
     if (!lang) return respond({ error: "Choose a supported language." }, 400);
+    if (action === "card" || action === "rehearse") {
+      const i = Number(p.get("index"));
+      const text =
+        action === "card"
+          ? cards[i]?.question
+          : turns[i]?.assistant.split('"')[1];
+      if (!Number.isInteger(i) || !text)
+        return respond({ error: "Choose a conversation card." }, 400);
+      const translated = await translate(text, "en-IN", lang.code);
+      return respond({
+        translated,
+        audio: await speak(translated, lang.code, lang.speaker),
+      });
+    }
     if (action === "dictate") {
       if (process.env.PERSONAL_AUDIO_ENABLED !== "true")
         return respond({ error: "Personal audio is disabled." }, 403);
@@ -53,7 +69,7 @@ export function POST(req: Request) {
     }
     if (action === "speak") {
       const content = z
-        .object({ text: z.string().trim().min(1).max(750) })
+        .object({ text: z.string().trim().min(1).max(1200) })
         .safeParse(input);
       if (!content.success)
         return respond({ error: "Choose a shorter answer." }, 400);

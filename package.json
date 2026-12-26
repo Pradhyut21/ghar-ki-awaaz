@@ -1,7 +1,7 @@
 {
   "name": "ghar-ki-awaaz",
   "version": "1.0.0",
-  "description": "",
+  "description": "Translate family voice notes, plan a call together and listen to handwritten letters.",
   "scripts": {
     "test": "tsx --test tests/*.test.ts",
     "smoke": "node scripts/smoke.mjs",

@@ -20,13 +20,21 @@ async function main() {
   );
   assert(report.people.length === 2);
   assert(report.people.every((p) => p.name));
-  console.log(
-    await answerQuestion(
-      JSON.stringify(rows),
-      "Who is bringing the cake?",
-      "English",
-    ),
+  const discussion = rows
+    .map(
+      (r) =>
+        report.people.find((p) => p.id === r.speaker_id)?.name +
+        " — " +
+        r.transcript,
+    )
+    .join("\n");
+  const answer = await answerQuestion(
+    discussion,
+    "Who is bringing the cake?",
+    "English",
   );
+  console.log(answer);
+  assert.match(answer, /Rohan|रोहन/i);
 }
 main().catch((e) => {
   console.log(e.message);

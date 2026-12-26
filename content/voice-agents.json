@@ -1,0 +1,12 @@
+{
+  "turns": [
+    {
+      "caller": "Please practise with me in English. Maa mentioned parathas and an appointment. I’m unsure how to open the call.",
+      "assistant": "Sure, I can help you with that. Hmm, since she mentioned those things, maybe you could start by thanking her for thinking of you. You could say something like, \"Hi Maa, thank you so much for thinking of me and the parathas, it actually reminded me of those Sunday mornings we used to have.\" How about that? Do you want to try saying it?"
+    },
+    {
+      "caller": "Hi Maa, I miss our Sunday parathas. What can I ask next about the appointment without giving advice?",
+      "assistant": "That sounded really warm. Now, to bring up the appointment gently, you could just ask if she wants some company. Maybe try something like, \"I remember you mentioned your appointment, so I was wondering if you'd like me to come along and keep you company?\" Do you want to give that a go?"
+    }
+  ]
+}
