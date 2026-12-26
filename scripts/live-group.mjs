@@ -4,7 +4,7 @@ const origin = new URL(process.argv[2] || "http://localhost:3000").origin;
 async function post(path, data) {
   const res = await fetch(origin + "/api/" + path, {
     method: "POST",
-    headers: { "X-Ghar": "1", origin },
+    headers: { "X-Ghar": "1", origin, connection: "close" },
     body: data ? JSON.stringify(data) : null,
     redirect: "error",
     signal: AbortSignal.timeout(145000),
