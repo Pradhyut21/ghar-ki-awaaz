@@ -137,5 +137,19 @@ test("explicit first-turn introductions survive a missing summary, mentions do n
     group,
   );
   assert.equal(data.evidence, group[1]);
-  assert.equal(data.tasks[0].owner, "");
+  assert.equal(data.tasks.find((t) => t.action === "Call")?.owner, "");
+});
+test("unassigned summaries retain only direct first-person promises", () => {
+  const clip = [
+    { ...rows[0], transcript: "मैं रोहन हूँ। मैं केक ले आऊँगा। मैं आइसक्रीम नहीं लाऊँगा।" },
+    {
+      ...rows[1],
+      transcript: "I will call. I will not shop. Will you bring flowers?",
+    },
+  ];
+  const result = verifyGroup({ ...report, tasks: [] }, clip);
+  assert.deepEqual(
+    result.tasks.map((t) => t.commitment),
+    ["मैं केक ले आऊँगा।", "I will call."],
+  );
 });

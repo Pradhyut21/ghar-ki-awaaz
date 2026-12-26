@@ -19,6 +19,7 @@ import { nameOf } from "@/lib/languages";
 import type { verifyGroup } from "@/lib/group";
 type Report = ReturnType<typeof verifyGroup> & {
   warning?: string;
+  alternate?: boolean;
   sample?: boolean;
 };
 
@@ -152,14 +153,19 @@ function Conversation({
           </small>
         </section>
         <div className="rightCol">
-          {report.warning ? (
+          {report.warning && (
             <p role="alert">
-              {report.warning} You can still edit the speaker labels and ask
-              about the transcript.
+              {report.warning}{" "}
+              {!report.answer &&
+                "You can still edit the speaker labels and ask about the transcript."}
             </p>
-          ) : (
+          )}
+          {report.answer && (
             <section className="call">
-              <p className="eyebrow">A possible answer · Sarvam 105B</p>
+              <p className="eyebrow">
+                A possible answer ·{" "}
+                {report.alternate ? "Token Factory · Gemma" : "Sarvam 105B"}
+              </p>
               <h2 lang={to}>{report.question || "Your next step"}</h2>
               <p lang={to}>{report.answer}</p>
               {report.evidence && (
@@ -180,7 +186,11 @@ function Conversation({
                     <input type="checkbox" />
                     <span>
                       <b>{who(task.owner)}</b> ·{" "}
-                      <span lang={to}>{task.action}</span>
+                      {task.action ? (
+                        <span lang={to}>{task.action}</span>
+                      ) : (
+                        <span>In their words</span>
+                      )}
                       {task.commitment && (
                         <small lang={from}>“{task.commitment}”</small>
                       )}
@@ -214,7 +224,7 @@ function Conversation({
                   </button>
                 </div>
               )}
-            {report.warning && !question && to === "en-IN" && (
+            {!report.answer && !question && to === "en-IN" && (
               <button
                 className="linky"
                 disabled={!!busy || r.recording || r.pending}
