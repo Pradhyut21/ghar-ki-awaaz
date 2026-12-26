@@ -1,13 +1,21 @@
 import { strict as assert } from "node:assert";
 import test from "node:test";
-import { encodeWav, MAX_SECONDS, MAX_WAV_BYTES, validateWav, WAV_RATE } from "../lib/wav";
+import {
+  encodeWav,
+  MAX_SECONDS,
+  MAX_WAV_BYTES,
+  validateWav,
+  WAV_RATE,
+} from "../lib/wav";
 
 test("encode exact mono PCM16 values with saturation and no metadata", () => {
   const pcm = encodeWav(Float32Array.of(-5, -1, -0.5, 0, 0.5, 1, 2));
   const data = new DataView(pcm.buffer);
   assert.equal(pcm.length, 44 + 14);
-  assert.deepEqual(Array.from({ length: 7 }, (_, i) => data.getInt16(44 + 2 * i, true)),
-    [-32768, -32768, -16384, 0, 16384, 32767, 32767]);
+  assert.deepEqual(
+    Array.from({ length: 7 }, (_, i) => data.getInt16(44 + 2 * i, true)),
+    [-32768, -32768, -16384, 0, 16384, 32767, 32767],
+  );
   assert.equal(validateWav(pcm), 7 / WAV_RATE);
 });
 
@@ -31,8 +39,13 @@ test("25 seconds is allowed, but one extra sample is rejected on both sides", ()
 test("reject forged sizes, extra chunks, truncated samples and non-audio", () => {
   const pcm = encodeWav(new Float32Array(WAV_RATE));
   assert.throws(() => encodeWav(new Float32Array()));
-  for (const bad of [new Uint8Array(), pcm.slice(0, 44), pcm.slice(0, -2),
-    Buffer.from("not a voice note"), Buffer.concat([pcm, pcm])]) {
+  for (const bad of [
+    new Uint8Array(),
+    pcm.slice(0, 44),
+    pcm.slice(0, -2),
+    Buffer.from("not a voice note"),
+    Buffer.concat([pcm, pcm]),
+  ]) {
     assert.throws(() => validateWav(bad));
   }
   const odd = Buffer.from(pcm.slice(0, -1));

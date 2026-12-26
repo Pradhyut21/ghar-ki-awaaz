@@ -5,9 +5,18 @@ import { encodeWav, MAX_SECONDS, WAV_RATE } from "./wav";
 
 const MAX_UPLOAD = 8_000_000;
 const TOO_LONG = "Choose a voice note up to 25 seconds long.";
-const NO_MIC = "Microphone unavailable. Open this page over HTTPS or upload a voice note.";
-const NO_SOUND = "No sound detected. Check the microphone or try a different note.";
-const initial = { recording: false, pending: false, seconds: 0, level: 0, file: null as File | null, error: "" };
+const NO_MIC =
+  "Microphone unavailable. Open this page over HTTPS or upload a voice note.";
+const NO_SOUND =
+  "No sound detected. Check the microphone or try a different note.";
+const initial = {
+  recording: false,
+  pending: false,
+  seconds: 0,
+  level: 0,
+  file: null as File | null,
+  error: "",
+};
 
 // Capture raw PCM, avoiding platform-specific MediaRecorder container padding.
 // The output stays silent, so the speaker never echoes the microphone.
@@ -29,13 +38,20 @@ const processor = `
   registerProcessor("voice-capture", VoiceCapture);
 `;
 
-async function setupCapture(context: AudioContext, receive: (chunk: Float32Array) => void) {
+async function setupCapture(
+  context: AudioContext,
+  receive: (chunk: Float32Array) => void,
+) {
   if (context.audioWorklet && typeof AudioWorkletNode !== "undefined") {
-    const url = URL.createObjectURL(new Blob([processor], { type: "text/javascript" }));
+    const url = URL.createObjectURL(
+      new Blob([processor], { type: "text/javascript" }),
+    );
     try {
       await context.audioWorklet.addModule(url);
       const node = new AudioWorkletNode(context, "voice-capture", {
-        channelCount: 1, channelCountMode: "explicit", outputChannelCount: [1],
+        channelCount: 1,
+        channelCountMode: "explicit",
+        outputChannelCount: [1],
       });
       node.port.onmessage = (event) => receive(event.data);
       return node;
@@ -59,7 +75,8 @@ async function normalize(input: AudioBuffer) {
   source.connect(render.destination);
   source.start();
   const mono = (await render.startRendering()).getChannelData(0);
-  if (!mono.some((sample) => Math.abs(sample) > 0.0001)) throw new Error(NO_SOUND);
+  if (!mono.some((sample) => Math.abs(sample) > 0.0001))
+    throw new Error(NO_SOUND);
   return {
     file: new File([encodeWav(mono)], "voice-note.wav", { type: "audio/wav" }),
     seconds: Math.ceil(samples / WAV_RATE),
@@ -81,8 +98,13 @@ export function useRecorder() {
   }, []);
   useEffect(() => cancel, [cancel]);
 
-  const clear = useCallback(() => { cancel(); update(initial); }, [cancel]);
-  const stop = useCallback(() => { finish.current?.(); }, []);
+  const clear = useCallback(() => {
+    cancel();
+    update(initial);
+  }, [cancel]);
+  const stop = useCallback(() => {
+    finish.current?.();
+  }, []);
 
   const prepare = useCallback(async (id: number, input: AudioBuffer) => {
     if (id !== generation.current) return;
@@ -92,36 +114,53 @@ export function useRecorder() {
     } catch (error) {
       if (id !== generation.current) return;
       const message = error instanceof Error ? error.message : "";
-      update({ ...initial, error: [NO_SOUND, TOO_LONG].includes(message) ? message :
-        "Couldn’t prepare the recording. Please try a different file." });
+      update({
+        ...initial,
+        error: [NO_SOUND, TOO_LONG].includes(message)
+          ? message
+          : "Couldn’t prepare the recording. Please try a different file.",
+      });
     }
   }, []);
 
-  const load = useCallback(async (input: File) => {
-    cancel();
-    const id = generation.current;
-    if (!input.size || input.size > MAX_UPLOAD) {
-      update({ ...initial, error: "Choose a non-empty audio file up to 8 MB." });
-      return;
-    }
-    update({ ...initial, pending: true });
-    try {
-      const bytes = await input.arrayBuffer();
-      if (id !== generation.current) return;
-      // Native decoder supports MP4/M4A on Safari and WebM on Chromium.
-      const decoder = new OfflineAudioContext(1, 1, WAV_RATE);
-      const decoded = await decoder.decodeAudioData(bytes);
-      await prepare(id, decoded);
-    } catch {
-      if (id === generation.current) update({ ...initial, error:
-        "This browser couldn’t read the audio. Try a WAV or MP3 file." });
-    }
-  }, [cancel, prepare]);
+  const load = useCallback(
+    async (input: File) => {
+      cancel();
+      const id = generation.current;
+      if (!input.size || input.size > MAX_UPLOAD) {
+        update({
+          ...initial,
+          error: "Choose a non-empty audio file up to 8 MB.",
+        });
+        return;
+      }
+      update({ ...initial, pending: true });
+      try {
+        const bytes = await input.arrayBuffer();
+        if (id !== generation.current) return;
+        // Native decoder supports MP4/M4A on Safari and WebM on Chromium.
+        const decoder = new OfflineAudioContext(1, 1, WAV_RATE);
+        const decoded = await decoder.decodeAudioData(bytes);
+        await prepare(id, decoded);
+      } catch {
+        if (id === generation.current)
+          update({
+            ...initial,
+            error:
+              "This browser couldn’t read the audio. Try a WAV or MP3 file.",
+          });
+      }
+    },
+    [cancel, prepare],
+  );
 
   const start = useCallback(async () => {
     cancel();
     const id = generation.current;
-    if (!navigator.mediaDevices?.getUserMedia || typeof AudioContext === "undefined") {
+    if (
+      !navigator.mediaDevices?.getUserMedia ||
+      typeof AudioContext === "undefined"
+    ) {
       update({ ...initial, error: NO_MIC });
       return;
     }
@@ -146,9 +185,13 @@ export function useRecorder() {
       };
       release.current = cleanup;
       const resume = context.resume().catch(() => {});
-      stream = await navigator.mediaDevices.getUserMedia({ audio: {
-        channelCount: { ideal: 1 }, echoCancellation: true, noiseSuppression: true,
-      } });
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          channelCount: { ideal: 1 },
+          echoCancellation: true,
+          noiseSuppression: true,
+        },
+      });
       if (id !== generation.current) {
         stream.getTracks().forEach((track) => track.stop());
         return;
@@ -158,7 +201,10 @@ export function useRecorder() {
       timer = setTimeout(() => {
         if (id !== generation.current) return;
         cancel();
-        update({ ...initial, error: "Microphone start timed out. Reopen the tab and try again." });
+        update({
+          ...initial,
+          error: "Microphone start timed out. Reopen the tab and try again.",
+        });
       }, 8000);
       await resume;
       if (id !== generation.current) return;
@@ -170,7 +216,10 @@ export function useRecorder() {
         if (id !== generation.current || !finish.current) return;
         cancel();
         if (count < 0.25 * context.sampleRate) {
-          update({ ...initial, error: "That was too short. Please record a few words." });
+          update({
+            ...initial,
+            error: "That was too short. Please record a few words.",
+          });
           return;
         }
         update({ ...initial, pending: true });
@@ -179,7 +228,10 @@ export function useRecorder() {
           buffer.copyToChannel(samples.subarray(0, count), 0);
           void prepare(generation.current, buffer);
         } catch {
-          update({ ...initial, error: "Couldn’t read your recording. Please try again." });
+          update({
+            ...initial,
+            error: "Couldn’t read your recording. Please try again.",
+          });
         }
       };
       node = await setupCapture(context, (chunk) => {
@@ -193,7 +245,12 @@ export function useRecorder() {
         for (let i = last; i < count; i++) power += samples[i] ** 2;
         const level = Math.min(1, 5 * Math.sqrt(power / (count - last)));
         last = count;
-        update({ ...initial, recording: true, seconds: Math.floor(count / context.sampleRate), level });
+        update({
+          ...initial,
+          recording: true,
+          seconds: Math.floor(count / context.sampleRate),
+          level,
+        });
       });
       if (id !== generation.current) {
         node.disconnect();
@@ -201,7 +258,9 @@ export function useRecorder() {
         return;
       }
       source = context.createMediaStreamSource(stream);
-      stream.getAudioTracks().forEach((track) => { track.onended = complete; });
+      stream.getAudioTracks().forEach((track) => {
+        track.onended = complete;
+      });
       source.connect(node).connect(context.destination);
       finish.current = complete;
       clearTimeout(timer);
@@ -210,9 +269,10 @@ export function useRecorder() {
     } catch (error) {
       if (id !== generation.current) return;
       cancel();
-      const message = error instanceof DOMException && error.name === "NotAllowedError"
-        ? "Allow microphone access in browser settings or upload a voice note."
-        : "Couldn’t start the microphone. Check the device or upload a voice note.";
+      const message =
+        error instanceof DOMException && error.name === "NotAllowedError"
+          ? "Allow microphone access in browser settings or upload a voice note."
+          : "Couldn’t start the microphone. Check the device or upload a voice note.";
       update({ ...initial, error: message });
     }
   }, [cancel, prepare]);

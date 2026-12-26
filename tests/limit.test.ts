@@ -21,15 +21,18 @@ afterEach(() => {
 });
 
 function action(ip: string, forwarded = "192.0.2.1") {
-  return limit(new Request("https://example.org/api/note", {
-    method: "POST",
-    headers: { "x-vercel-forwarded-for": ip, "x-forwarded-for": forwarded },
-  }));
+  return limit(
+    new Request("https://example.org/api/note", {
+      method: "POST",
+      headers: { "x-vercel-forwarded-for": ip, "x-forwarded-for": forwarded },
+    }),
+  );
 }
 
 test("parallel requests share eight slots, and another IP has its own", async () => {
-  const result = await Promise.all(Array.from({ length: 20 }, (_, i) =>
-    action("2001:db8::1", "192.0.2." + i)));
+  const result = await Promise.all(
+    Array.from({ length: 20 }, (_, i) => action("2001:db8::1", "192.0.2." + i)),
+  );
   assert.deepEqual(result, [...Array(8).fill(0), ...Array(12).fill(60)]);
   assert.equal(await action("2001:db8::2"), 0);
 });
